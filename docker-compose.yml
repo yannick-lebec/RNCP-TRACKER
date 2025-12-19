@@ -1,0 +1,26 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: rncp_db
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: rncp_tracker
+    ports:
+      - "5432:5432"
+    volumes:
+      - rncp_pgdata:/var/lib/postgresql/data
+
+  server:
+    build: ./server
+    container_name: rncp_api
+    ports:
+      - "3001:3001"
+    environment:
+      DATABASE_URL: postgres://app:app@db:5432/rncp_tracker
+      PORT: 3001
+    depends_on:
+      - db
+
+volumes:
+  rncp_pgdata:
